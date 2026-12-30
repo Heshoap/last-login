@@ -1,1 +1,23 @@
 @import "tailwindcss";
+@theme {
+  --font-sans:
+    "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Malgun Gothic",
+    system ui, sans-serif;
+  --text-note: 13px; /* text-note: 작은 글씨 */
+  --color-night: #0c1626; /* bg-night, text-night …: 밤바다 색 */
+  --color-brand: #3659c9; /* 이 컴퓨터의 대표 색 */
+  --color-brand-light: #5b8def;
+
+  --animate-appear: appear 0.14s ease-out; /* 창이 열릴 때 */
+  @keyframes appear {
+    from {
+      opacity: 0;
+      transform: scale(0.97);
+    }
+  }
+}
+@layer base {
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+}

@@ -8,8 +8,10 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en">
-      <body>{children}</body>
+    <html lang="ko">
+      <body className="h-dvh overflow-hidden bg-night text-[15px] leading-relaxed text-slate-800">
+        {children}
+      </body>
     </html>
   );
 }
