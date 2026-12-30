@@ -7,11 +7,14 @@ export type Win = Rect & {
   app: AppId;
   title: string;
   z: number;
+  minimized: boolean;
+  maximized: boolean;
 };
 
 export function activeId(wins: Win[]): number | null {
   let top: Win | null = null;
   for (const win of wins) {
+    if (win.minimized) continue;
     if (!top || win.z > top.z) top = win;
   }
   return top?.id || null;

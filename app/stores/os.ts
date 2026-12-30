@@ -1,5 +1,5 @@
 import { AppId, APPS } from "@/lib/apps";
-import { activeId, Win } from "@/lib/windows";
+import { activeId, type Rect, type Win } from "@/lib/windows";
 import { create } from "zustand";
 
 type OsStore = {
@@ -9,6 +9,9 @@ type OsStore = {
   open: (id: AppId) => void;
   close: (id: number) => void;
   focus: (id: number) => void;
+  minimize: (id: number) => void;
+  maximize: (id: number) => void;
+  place: (id: number, rect: Partial<Rect>) => void;
 };
 
 export const useOs = create<OsStore>()((set) => ({
@@ -32,6 +35,8 @@ export const useOs = create<OsStore>()((set) => ({
         w: app.w,
         h: app.h,
         z: os.topZ + 1,
+        minimized: false,
+        maximized: false,
       };
       return {
         wins: [...os.wins, win],
@@ -42,13 +47,28 @@ export const useOs = create<OsStore>()((set) => ({
   close: (id) =>
     set((os) => ({ wins: os.wins.filter((win) => win.id !== id) })),
   focus: (id) => set((os) => raise(os, id)),
+  minimize: (id) =>
+    set((os) => ({ wins: edit(os.wins, id, () => ({ minimized: true })) })),
+  maximize: (id) =>
+    set((os) => ({
+      wins: edit(os.wins, id, (win) => ({ maximized: !win.maximized })),
+    })),
+  place: (id, rect) => set((os) => ({ wins: edit(os.wins, id, () => rect) })),
 }));
+
+function edit(
+  wins: Win[],
+  id: number,
+  change: (win: Win) => Partial<Win>,
+): Win[] {
+  return wins.map((win) => (win.id === id ? { ...win, ...change(win) } : win));
+}
 
 function raise(os: OsStore, id: number): Partial<OsStore> {
   if (activeId(os.wins) === id) return os;
   const topZ = os.topZ + 1;
   return {
     topZ,
-    wins: os.wins.map((win) => (win.id === id ? { ...win, z: topZ } : win)),
+    wins: edit(os.wins, id, () => ({ z: topZ, minimized: false })),
   };
 }

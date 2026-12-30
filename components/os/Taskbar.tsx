@@ -8,6 +8,7 @@ import { Clock } from "./Clock";
 export function Taskbar() {
   const wins = useOs((os) => os.wins);
   const focus = useOs((os) => os.focus);
+  const minimize = useOs((os) => os.minimize);
   const active = activeId(wins);
 
   return (
@@ -22,7 +23,9 @@ export function Taskbar() {
             className={`flex h-9 max-w-48 items-center gap-2 rounded-lg border-b-2 pr-3 pl-1.5 text-note
             ${win.id === active ? "border-blue-400 bg-white/20" : "border-transparent bg-white/10"}
             `}
-            onClick={() => focus(win.id)}
+            onClick={() =>
+              win.id === active ? minimize(win.id) : focus(win.id)
+            }
           >
             <AppIcon id={win.app} size={22} />
             <span className="turncate">{win.title}</span>
